@@ -31,43 +31,30 @@ A continuously generative music engine in C, combining four synthesis/audio libr
 | Engine         | Role                                                                         | How it's provided                       |
 | -------------- | ---------------------------------------------------------------------------- | --------------------------------------- |
 | **miniaudio**  | Audio I/O backbone. Owns the callback, runs the sequencer, mixes all buffers | FetchContent (auto)                     |
-| **FluidSynth** | Sampled instruments: Rhodes chords, fingered bass, GM drum kit               | System package                          |
-| **Csound**     | FM lead synthesizer — bright metallic attack, smooth sustain                 | System package                          |
+| **FluidSynth** | Sampled instruments: Rhodes chords, fingered bass, GM drum kit               | FetchContent + built from source (auto) |
+| **Csound**     | FM lead synthesizer — bright metallic attack, smooth sustain                 | FetchContent + built from source (auto) |
 | **libpd**      | Detuned two-oscillator pad texture (Pure Data embedded)                      | FetchContent + built from source (auto) |
 
 ## Quick start
 
 ```bash
-# 1. Install system libraries
-#    macOS:  brew install fluidsynth csound
-#    Ubuntu: sudo apt install libfluidsynth-dev libcsound64-dev
-make deps
-
-# 2. Download the SoundFont (~200 MB, one time)
+# 1. Download the SoundFont (~200 MB, one time)
 make soundfont
 
-# 3. Configure — fetches miniaudio and libpd automatically
-make configure
-
-# 4. Verify everything is in place
-make check
-
-# 5. Build and run
+# 2. Build and run (fetches and builds all deps automatically)
 make run
 ```
 
 ## Make targets
 
-| Target                | Description                                                            |
-| --------------------- | ---------------------------------------------------------------------- |
-| `make configure`      | Run CMake — fetches miniaudio (FetchContent) and clones + builds libpd |
-| `make` / `make build` | Compile the project (auto-configures if needed)                        |
-| `make run`            | Build then run                                                         |
-| `make test`           | Run for 5 seconds then exit                                            |
-| `make soundfont`      | Download MuseScore General SF2 to `assets/default.sf2`                 |
-| `make check`          | Verify all dependencies and assets are present                         |
-| `make deps`           | Install FluidSynth + Csound via Homebrew or apt                        |
-| `make clean`          | Remove the `build/` directory                                          |
+| Target                | Description                                                                      |
+| --------------------- | -------------------------------------------------------------------------------- |
+| `make configure`      | Run CMake — fetches and configures all dependencies (miniaudio, libpd, FluidSynth, Csound) |
+| `make` / `make build` | Compile the project (auto-configures if needed)                                  |
+| `make run`            | Build, download soundfont if needed, then run                                    |
+| `make test`           | Run for 5 seconds then exit                                                      |
+| `make soundfont`      | Download MuseScore General SF2 to `assets/default.sf2`                           |
+| `make clean`          | Remove the `build/` directory                                                    |
 
 ## Composition
 
@@ -102,8 +89,8 @@ genmusic/
 │   └── deps/
 │       ├── miniaudio.cmake     FetchContent → INTERFACE header target
 │       ├── libpd.cmake         FetchContent + ExternalProject → IMPORTED static lib
-│       ├── fluidsynth.cmake    find_package / pkg-config fallback
-│       └── csound.cmake        find_package / pkg-config fallback (csound64 or csound)
+│       ├── fluidsynth.cmake    FetchContent + ExternalProject → IMPORTED static lib
+│       └── csound.cmake        FetchContent + ExternalProject → IMPORTED static lib
 ├── src/
 │   ├── main.c                  entry point, engine init/shutdown
 │   ├── engine.h                shared constants (SAMPLE_RATE, BLOCK_SIZE)
